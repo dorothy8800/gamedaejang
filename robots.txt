@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 도메인을 연결한 뒤 아래 주소를 내 도메인으로 바꾸세요
+Sitemap: https://내도메인.com/sitemap.xml

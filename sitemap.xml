@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- https://내도메인.com 부분을 실제 도메인으로 바꾸세요 -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://내도메인.com/</loc></url>
+  <url><loc>https://내도메인.com/about.html</loc></url>
+  <url><loc>https://내도메인.com/contact.html</loc></url>
+  <url><loc>https://내도메인.com/privacy.html</loc></url>
+  <url><loc>https://내도메인.com/games/star-runner/index.html</loc></url>
+  <url><loc>https://내도메인.com/games/monggeul-ranch/index.html</loc></url>
+  <url><loc>https://내도메인.com/games/wild-survival/index.html</loc></url>
+</urlset>
