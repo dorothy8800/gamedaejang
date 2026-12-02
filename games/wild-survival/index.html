@@ -37,7 +37,7 @@ h1{font:800 clamp(30px,5vw,42px)/1.05 "Pretendard Variable",Pretendard,sans-seri
 .big.gh{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
 .big:active{transform:translateY(3px);box-shadow:0 1px 0 #a84a0a}
 .bars{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(max-width:600px){.bars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.bars{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.bars .bar{padding:6px 8px;border-radius:12px}.bars .bar span{font-size:12px;display:grid;line-height:1.25}.bars .bar span b{text-align:left;font-size:15px;color:var(--ink)}.bars .bar div{height:7px}.keys{display:none}.acts{gap:6px}.acts .btn{min-height:44px;padding:0 11px;font-size:15px}}
 .bar{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 10px}
 .bar span{display:flex;justify-content:space-between;font:800 16px "Pretendard Variable",Pretendard,sans-serif}
 .bar span b{font-weight:400;color:var(--mut)}
@@ -135,7 +135,7 @@ h1{font:800 clamp(30px,5vw,42px)/1.05 "Pretendard Variable",Pretendard,sans-seri
 <div class="toast" id="toast"></div>
 <script>
 {
-const VW=800,VH=500,WS=2800,TAU=Math.PI*2,DAY=150;
+let VW=800,VH=500;const WS=2800,TAU=Math.PI*2,DAY=150;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const lc=document.createElement('canvas'),lx=lc.getContext('2d');
@@ -429,7 +429,7 @@ function drawHud(){const P=G.P,p=phase(),n=isNight();ctx.fillStyle='rgba(0,0,0,.
  ctx.fillStyle=n?'#e8ecff':'#ffd23f';ctx.beginPath();ctx.arc(36,34,11,0,TAU);ctx.fill();if(n){ctx.fillStyle='#2a2f55';ctx.beginPath();ctx.arc(41,30,9,0,TAU);ctx.fill()}
  ctx.fillStyle='#fff';ctx.font='700 20px \"Pretendard Variable\", sans-serif';ctx.textAlign='left';ctx.fillText(day()+'일째 · '+(n?'밤':p>.55?'저녁':'낮'),56,41);
  const prog=n?(p-.667)/.333:p/.667;ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(56,46,140,4);ctx.fillStyle=n?'#8fa0ff':'#ffd23f';ctx.fillRect(56,46,140*prog,4);
- const mw=130,mh=130,mx=VW-mw-12,my=12,s=mw/WS;ctx.fillStyle='rgba(20,40,20,.72)';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.strokeRect(mx,my,mw,mh);
+ const mw=VW<600?104:130,mh=mw,mx=VW-mw-12,my=12,s=mw/WS;ctx.fillStyle='rgba(20,40,20,.72)';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.strokeRect(mx,my,mw,mh);
  ctx.save();ctx.beginPath();ctx.rect(mx,my,mw,mh);ctx.clip();ctx.strokeStyle='#3aa7e0';ctx.lineWidth=76*s+1;ctx.beginPath();river.forEach((q,i)=>i?ctx.lineTo(mx+q.x*s,my+q.y*s):ctx.moveTo(mx+q.x*s,my+q.y*s));ctx.stroke();
  ctx.fillStyle='#3aa7e0';for(const L of LAKES){ctx.beginPath();ctx.arc(mx+L.x*s,my+L.y*s,L.r*s,0,TAU);ctx.fill()}
  for(const b of G.B){ctx.fillStyle=b.k==='fire'||b.k==='furnace'?'#ff8a2a':'#d9a066';ctx.fillRect(mx+b.x*s-2,my+b.y*s-2,4,4)}
@@ -591,7 +591,9 @@ $('aAct').onclick=act;$('aEat').onclick=eatBest;$('aSkin').onclick=drinkSkin;$('
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();pause()}});addEventListener('pagehide',saveGame);
 
 /* ================= 루프 ================= */
-function size(){const d=Math.min(2,devicePixelRatio||1);cv.width=VW*d;cv.height=VH*d;ctx.setTransform(d,0,0,d,0,0);lc.width=VW;lc.height=VH}
+function size(){const box=cv.parentElement,cw=box.clientWidth||800;
+ if(cw<640){VW=450;VH=Math.round(450*Math.min(1.75,Math.max(1.3,(innerHeight*.72)/cw)))}else{VW=800;VH=500}
+ box.style.aspectRatio=VW+'/'+VH;const d=Math.min(2,devicePixelRatio||1);cv.width=VW*d;cv.height=VH*d;ctx.setTransform(d,0,0,d,0,0);lc.width=VW;lc.height=VH}
 size();addEventListener('resize',size);
 let last=performance.now(),uiT=0,craftT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
