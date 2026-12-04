@@ -520,12 +520,76 @@ window.mShell=function(o){
  dispatchEvent(new Event('resize'));setTimeout(function(){dispatchEvent(new Event('resize'))},60);setTimeout(function(){dispatchEvent(new Event('resize'))},400);
  return true};
 
+</script>
+<script>
+/* 게임 상점 허브: 상점 버튼 → 게임 화면 위에 메뉴 → 항목 선택 시 패널(PC는 가운데 창, 폰은 아래 시트) */
+(function(){
+var d=document;
+function el(t,c,h){var e=d.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+var css='.g-hubbtn{cursor:pointer;font-weight:900!important;background:var(--hacc)!important;color:var(--hon)!important;border-color:transparent!important}'+
+'.m-top .g-hubbtn{display:none!important}'+
+'.g-hub{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:14px;background:rgba(10,8,30,.62);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .18s}'+
+'.g-hub.open{opacity:1;pointer-events:auto}'+
+'.g-hubc{width:100%;max-width:420px;background:var(--hbg);color:var(--hink);border-radius:24px;padding:16px 16px 18px;box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;max-height:100%;overflow-y:auto}'+
+'.g-hubh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.g-hubh b{font:900 24px/1 "Pretendard Variable",Pretendard,sans-serif;color:var(--hacc)}'+
+'.g-x{width:44px;height:44px;border-radius:12px;border:0;background:rgba(127,127,127,.2);color:var(--hink);font-size:18px;cursor:pointer}'+
+'.g-hubg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}'+
+'.g-hubi{min-height:84px;border:0;border-radius:18px;background:var(--hcard);color:var(--hink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.28);font:800 16px "Pretendard Variable",Pretendard,sans-serif}'+
+'.g-hubi i{font-style:normal;font-size:26px;line-height:1;color:var(--hacc)}.g-hubi small{font-size:11px;font-weight:600;opacity:.7}'+
+'.g-hubi.big{grid-column:1/-1;background:var(--hacc);color:var(--hon);min-height:74px;flex-direction:row;gap:10px;font-size:19px}.g-hubi.big i{color:var(--hon)}'+
+'.g-hubi:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}'+
+'.g-modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s}'+
+'.g-modal.open{opacity:1;pointer-events:auto}'+
+'.g-modc{width:100%;max-width:720px;max-height:88vh;display:flex;flex-direction:column;background:var(--hbg);color:var(--hink);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden}'+
+'.g-modh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 10px 20px;flex:none}.g-modh b{font:900 21px "Pretendard Variable",Pretendard,sans-serif}'+
+'.g-modh .g-back{min-height:40px;padding:0 14px;border-radius:12px;border:0;background:rgba(127,127,127,.2);color:var(--hink);font:800 14px "Pretendard Variable",Pretendard,sans-serif;cursor:pointer;margin-right:auto}'+
+'.g-modb{overflow-y:auto;padding:0 18px 20px}.g-modb>*{max-width:none!important;width:auto!important;margin-left:0!important;margin-right:0!important}'+
+'.g-modb>aside,.g-modb>section{border:0!important;box-shadow:none!important;padding:0!important;background:none!important}'+
+'.g-modb>*>h2:first-child{display:none!important}'+'@media(prefers-reduced-motion:reduce){.g-hub,.g-modal{transition:none}}';
+var st=el('style');st.textContent=css;d.head.appendChild(st);
+var modal=null,moved=[],curHub=null;
+function vars(e,o){e.style.setProperty('--hbg',o.bg);e.style.setProperty('--hcard',o.card);e.style.setProperty('--hink',o.ink);e.style.setProperty('--hacc',o.acc);e.style.setProperty('--hon',o.on||'#241800')}
+function closeModal(){if(!modal)return;modal.classList.remove('open');moved.forEach(function(m){m.ph.parentNode.insertBefore(m.e,m.ph);m.ph.remove()});moved=[];if(modal._after)modal._after()}
+/* 패널 열기: sheet={title,els}, 폰이면 mShell 시트, PC면 가운데 창 */
+window.gPanel=function(sheet,before,o){o=o||curHub&&curHub.o||{};
+ if(d.body.classList.contains('m-on')&&window.mShellOpen){if(before)before();mShellOpen(sheet);return}
+ if(!modal){modal=el('div','g-modal');var c=el('div','g-modc');var h=el('div','g-modh');var bk=el('button','g-back','‹ 상점 메뉴');var t=el('b');var x=el('button','g-x','✕');x.setAttribute('aria-label','닫기');
+  h.appendChild(bk);h.appendChild(t);h.appendChild(x);var b=el('div','g-modb');c.appendChild(h);c.appendChild(b);modal.appendChild(c);d.body.appendChild(modal);
+  modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});x.onclick=closeModal;bk.onclick=function(){closeModal();if(curHub)curHub.open()};
+  d.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))closeModal()});modal._t=t;modal._b=b}
+ closeModal();vars(modal,o);modal._t.textContent=sheet.title;
+ sheet.els.forEach(function(e){if(!e)return;var ph=d.createComment('ph');e.parentNode.insertBefore(ph,e);moved.push({e:e,ph:ph});modal._b.appendChild(e)});
+ modal._b.scrollTop=0;if(before)before();modal._after=sheet.after||null;modal.classList.add('open')};
+window.gPanelClose=closeModal;
+/* 허브 만들기 */
+window.gHub=function(o){var hub=el('div','g-hub');vars(hub,o);var c=el('div','g-hubc');
+ var h=el('div','g-hubh','<b>'+(o.title||'상점')+'</b>');var x=el('button','g-x','✕');x.setAttribute('aria-label','닫기');h.appendChild(x);c.appendChild(h);
+ var g=el('div','g-hubg');o.items.forEach(function(it){var b=el('button','g-hubi'+(it.big?' big':''),'<i>'+it.icon+'</i><span>'+it.label+'</span>'+(it.desc?'<small>'+it.desc+'</small>':''));
+  b.onclick=function(){close();it.open()};g.appendChild(b)});c.appendChild(g);hub.appendChild(c);
+ var scr=o.screen;if(getComputedStyle(scr).position==='static')scr.style.position='relative';scr.appendChild(hub);
+ function open(){if(o.onOpen)o.onOpen();if(window.mShellClose)try{mShellClose()}catch(e){}hub.classList.add('open');curHub=api}
+ function close(){hub.classList.remove('open')}
+ hub.addEventListener('click',function(e){if(e.target===hub)close()});x.onclick=close;
+ d.addEventListener('keydown',function(e){if(e.key==='Escape'&&hub.classList.contains('open'))close()});
+ var api={open:open,close:close,o:o};
+ if(o.host){var btn=el('button','pill g-hubbtn','🛒 '+(o.btn||'상점'));btn.type='button';vars(btn,o);btn.onclick=open;o.host.insertBefore(btn,o.host.firstChild);api.btn=btn}
+ return api};
+})();
+
+</script>
+<script>
 (function(){var $=function(i){return document.getElementById(i)};var PET={title:'내 동물',els:[$('panel')]},SIDE={title:'목장 메뉴',els:[document.querySelector('aside.side')]};
-function act(id){var b=$(id);if(b)b.click();else mShellOpen(PET)}
+function act(id){var b=$(id);if(b&&!b.disabled)b.click();else{gPanel(PET);if(!b)toast2('먼저 목장에서 동물을 눌러 골라 주세요')}}
+function toast2(m){var t=$('toast');if(t){t.textContent=m;t.classList.add('show');clearTimeout(toast2.t);toast2.t=setTimeout(function(){t.classList.remove('show')},2000)}}
+var HUB=gHub({host:document.querySelector('header .wallet'),screen:document.querySelector('.ranch'),bg:'#fff8ec',card:'#ffe9c7',ink:'#4a3020',acc:'#4caf50',on:'#fff',title:'몽글 상점',
+ items:[{label:'살 것 보기',icon:'🛒',big:true,open:function(){gPanel(SIDE,function(){__g.tab('shop')})}},
+  {label:'도감',icon:'▦',desc:'모은 동물 보기',open:function(){gPanel(SIDE,function(){__g.tab('dex')})}},
+  {label:'놀아주기',icon:'♥',desc:'기분 올리기',open:function(){act('bPlay')}},
+  {label:'씻기기',icon:'≈',desc:'깨끗하게',open:function(){act('bWash')}},
+  {label:'재우기',icon:'☾',desc:'기운 채우기',open:function(){act('bSleep')}}]});
 mShell({title:'몽글 목장',bg:'var(--bg)',card:'var(--card)',ink:'var(--ink)',acc:'var(--leaf)',wallet:document.querySelector('header .wallet'),screen:document.querySelector('.ranch'),
  rows:[[{label:'먹이',icon:'●',hot:true,click:function(){if($('bFeed')){mShellOpen(PET);var f=$('foods');if(f&&!f.classList.contains('open'))$('bFeed').click()}else mShellOpen(PET)}},
-   {label:'놀아주기',icon:'♥',click:function(){act('bPlay')}},{label:'씻기기',icon:'≈',click:function(){act('bWash')}},{label:'재우기',icon:'☾',click:function(){act('bSleep')}},{label:'정보',icon:'ⓘ',sheet:PET}],
-  [{label:'상점',icon:'◎',sheet:SIDE,before:function(){__g.tab('shop')}},{label:'도감',icon:'▦',sheet:SIDE,before:function(){__g.tab('dex')}},{label:'강화',icon:'▲',sheet:SIDE,before:function(){__g.tab('up')}},{label:'퀘스트',icon:'✓',sheet:SIDE,before:function(){__g.tab('quest')}}]]})})();
+   {label:'상점',icon:'🛒',click:HUB.open},{label:'내 동물',icon:'ⓘ',sheet:PET},{label:'강화',icon:'▲',sheet:SIDE,before:function(){__g.tab('up')}},{label:'퀘스트',icon:'✓',sheet:SIDE,before:function(){__g.tab('quest')}}]],prebuild:[PET,SIDE]})})();
 </script>
 </body>
 </html>
