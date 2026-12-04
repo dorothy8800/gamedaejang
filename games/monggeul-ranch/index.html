@@ -75,6 +75,54 @@ h1{font:800 clamp(32px,5vw,44px)/1.05 "Pretendard Variable",Pretendard,sans-seri
 .toast.show{opacity:1;transform:translateX(-50%)}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
 @media(prefers-reduced-motion:reduce){.toast,.xp i,.bar i{transition:none}}
+
+/* ===== 휴대폰 앱 모드 (화면 폭 700px 이하) ===== */
+body.m-on{overflow:hidden;height:100dvh;overscroll-behavior:none;touch-action:manipulation}
+.m-shell{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:var(--mbg);color:var(--mink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif}
+.m-top{display:flex;align-items:center;gap:6px;padding:6px 8px;min-height:50px;flex:none}
+.m-home{width:40px;height:40px;flex:none;border-radius:12px;background:rgba(255,255,255,.12);color:var(--mink);display:grid;place-items:center;font:900 26px/1 sans-serif;text-decoration:none}
+.m-title{font-weight:900;font-size:17px;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--macc)}
+.m-top>.m-wallet{display:flex;gap:4px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.m-top>.m-wallet::-webkit-scrollbar{display:none}
+.m-top>.m-wallet>*{font-size:13px!important;padding:4px 9px!important;border-width:1px!important;white-space:nowrap;flex:none}
+.m-main{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.m-mid{flex:none;padding:6px 8px 0}
+.m-mid>*{margin:0!important}
+.m-dock{display:flex;gap:6px;padding:6px 8px;flex:none;overflow-x:auto;scrollbar-width:none}
+.m-dock::-webkit-scrollbar{display:none}
+.m-dock+.m-dock{padding-top:0}
+.m-dock .m-b{flex:1 0 auto;min-width:62px;min-height:50px;padding:4px 8px!important;margin:0!important;border-radius:14px!important;border:0;font:800 13px/1.15 "Pretendard Variable",Pretendard,sans-serif!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--mcard);color:var(--mink);box-shadow:0 3px 0 rgba(0,0,0,.25)!important;white-space:nowrap}
+.m-dock .m-b i{font-style:normal;font-size:17px;line-height:1;color:var(--macc)}
+.m-dock .m-b small{display:none}
+.m-dock .m-b:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)!important}
+.m-dock .m-b:disabled{opacity:.45}
+.m-dock .m-b.m-hot{background:var(--macc);color:#2a1a00}
+.m-dock .m-b.m-hot i{color:#2a1a00}
+.m-back{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+.m-back.open{opacity:1;pointer-events:auto}
+.m-sheet{position:fixed;left:0;right:0;bottom:0;z-index:120;max-height:86dvh;background:var(--mbg);color:var(--mink);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:0 -12px 30px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
+.m-sheet.open{transform:none}
+.m-sheet>header{display:flex!important;align-items:center;justify-content:space-between;padding:10px 12px 8px 18px!important;margin:0!important;max-width:none!important;flex:none}
+.m-sheet>header::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;border-radius:4px;background:rgba(127,127,127,.5);transform:translateX(-50%)}
+.m-sheet>header b{font:900 19px "Pretendard Variable",Pretendard,sans-serif}
+.m-x{width:44px;height:44px;border-radius:12px;background:rgba(127,127,127,.18);color:var(--mink);font-size:18px;border:0}
+.m-body{overflow-y:auto;padding:0 12px 18px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.m-body>*{max-width:none!important}
+.m-body>aside,.m-body>section{border:0!important;background:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){.m-sheet,.m-back{transition:none}}
+.m-main>.ranch{width:100%;height:100%;aspect-ratio:auto!important;border-width:3px;box-shadow:none;border-radius:18px}
+.m-main .tip{font-size:12px}
+.m-body>.panel{margin:0;border:0;padding:4px 0 0;grid-template-columns:96px minmax(0,1fr);gap:12px}
+.m-body>.panel .por{width:96px;height:96px}
+.m-body .tabs{position:sticky;top:0;z-index:2;background:var(--mbg);padding:4px 0}
+
+.m-dock .m-b{flex:1 1 0!important;min-width:0!important;white-space:normal!important;word-break:keep-all;text-align:center;font-size:12.5px!important}
+.m-mid .bars{gap:5px!important}
+.m-mid .bars .bar{padding:5px 7px!important;border-radius:10px!important}
+.m-mid .bars .bar span{display:flex!important;justify-content:space-between;align-items:baseline;font-size:11px!important;line-height:1.2}
+.m-mid .bars .bar span b{font-size:12px!important}
+.m-mid .bars .bar div{height:6px!important;margin-top:3px!important}
+.m-top>.m-wallet{flex-wrap:nowrap!important;max-width:72%}.m-title{min-width:4.6em}
 </style>
 <meta name="description" content="알을 부화시켜 동물을 키우고, 코인을 모아 목장을 넓히는 힐링 육성 게임. 동물 도감 24종.">
 <meta property="og:title" content="몽글 목장 - 게임대장">
@@ -426,8 +474,8 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('sho
 function wallet(){$('wC').textContent=fmt(S.coins);$('wG').textContent=S.gems;$('wI').textContent=fmtR(totalInc())}
 
 function size(){const box=cv.parentElement,cw=box.clientWidth||800;
- if(cw<640){W=450;H=Math.round(450*Math.min(1.7,Math.max(1.25,(innerHeight*.74)/cw)))}else{W=800;H=450}
- box.style.aspectRatio=W+'/'+H;layout();const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+ if(document.body.classList.contains('m-on')){W=450;H=Math.round(450*Math.min(2.2,Math.max(1,box.clientHeight/Math.max(1,cw))))}else if(cw<640){W=450;H=Math.round(450*Math.min(1.7,Math.max(1.25,(innerHeight*.74)/cw)))}else{W=800;H=450}
+ box.style.aspectRatio=document.body.classList.contains('m-on')?'auto':W+'/'+H;layout();const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
 size();addEventListener('resize',size);
 let last=performance.now(),tAll=0,uiT=0,saveT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tAll+=dt;
@@ -438,7 +486,46 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tAll+=dt;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else last=performance.now()});
 addEventListener('pagehide',save);
 renderPanel();renderTab();wallet();requestAnimationFrame(loop);
+window.__g={tab:function(t){tab=t;renderTab()}};
 }
+</script>
+<script>
+/* ===== 휴대폰 앱 모드: 게임 화면을 꽉 채우고, 상점·가방은 버튼으로 여는 시트로 ===== */
+window.mShell=function(o){
+ if(!matchMedia('(max-width:700px)').matches)return false;
+ var d=document,el=function(t,c,h){var e=d.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+ d.body.classList.add('m-on');
+ var sh=el('div','m-shell');sh.style.setProperty('--mbg',o.bg);sh.style.setProperty('--mcard',o.card);sh.style.setProperty('--mink',o.ink);sh.style.setProperty('--macc',o.acc);
+ [].forEach.call([d.body],function(b){b.style.setProperty('--mbg',o.bg);b.style.setProperty('--mcard',o.card);b.style.setProperty('--mink',o.ink);b.style.setProperty('--macc',o.acc)});
+ var top=el('div','m-top'),logo=d.querySelector('.dg-logo');
+ if(logo){var a=el('a','m-home','‹');a.href=logo.href;a.setAttribute('aria-label','게임대장 홈으로');top.appendChild(a)}
+ top.appendChild(el('div','m-title',o.title));
+ if(o.wallet){o.wallet.classList.add('m-wallet');top.appendChild(o.wallet)}
+ var main=el('div','m-main');main.appendChild(o.screen);sh.appendChild(top);sh.appendChild(main);
+ if(o.mid){var mid=el('div','m-mid');o.mid.forEach(function(x){if(x)mid.appendChild(x)});sh.appendChild(mid)}
+ var back=el('div','m-back');d.body.appendChild(back);
+ var openS=null;function close(){if(openS){openS.classList.remove('open');back.classList.remove('open');openS=null}}
+ back.onclick=close;
+ function mk(s){var st=el('section','m-sheet');st.setAttribute('role','dialog');st.setAttribute('aria-label',s.title);
+  var hd=el('header','','<b>'+s.title+'</b>'),x=el('button','m-x','✕');x.setAttribute('aria-label','닫기');x.onclick=close;hd.appendChild(x);
+  var bd=el('div','m-body');s.els.forEach(function(e){if(e)bd.appendChild(e)});st.appendChild(hd);st.appendChild(bd);d.body.appendChild(st);s.node=st;return st}
+ (o.rows||[]).forEach(function(row){var dk=el('nav','m-dock');dk.setAttribute('aria-label','게임 메뉴');
+  row.forEach(function(b){var btn;if(b.el){btn=b.el;btn.classList.add('m-b')}else btn=el('button','m-b'+(b.hot?' m-hot':''),'<i>'+(b.icon||'')+'</i>'+b.label);
+   if(b.sheet){btn.onclick=function(){var st=b.sheet.node||mk(b.sheet);if(o.onOpen)o.onOpen(b);if(b.before)b.before();if(openS&&openS!==st)close();st.classList.add('open');back.classList.add('open');openS=st;var bd=st.querySelector('.m-body');if(b.top!==false&&bd)bd.scrollTop=0}}
+   else if(b.click)btn.onclick=b.click;dk.appendChild(btn)});sh.appendChild(dk)});
+ (o.prebuild||[]).forEach(function(s){if(!s.node)mk(s)});
+ d.body.appendChild(sh);
+ window.mShellClose=close;
+ window.mShellOpen=function(s){var st=s.node||mk(s);if(openS&&openS!==st)close();st.classList.add('open');back.classList.add('open');openS=st};
+ dispatchEvent(new Event('resize'));setTimeout(function(){dispatchEvent(new Event('resize'))},60);setTimeout(function(){dispatchEvent(new Event('resize'))},400);
+ return true};
+
+(function(){var $=function(i){return document.getElementById(i)};var PET={title:'내 동물',els:[$('panel')]},SIDE={title:'목장 메뉴',els:[document.querySelector('aside.side')]};
+function act(id){var b=$(id);if(b)b.click();else mShellOpen(PET)}
+mShell({title:'몽글 목장',bg:'var(--bg)',card:'var(--card)',ink:'var(--ink)',acc:'var(--leaf)',wallet:document.querySelector('header .wallet'),screen:document.querySelector('.ranch'),
+ rows:[[{label:'먹이',icon:'●',hot:true,click:function(){if($('bFeed')){mShellOpen(PET);var f=$('foods');if(f&&!f.classList.contains('open'))$('bFeed').click()}else mShellOpen(PET)}},
+   {label:'놀아주기',icon:'♥',click:function(){act('bPlay')}},{label:'씻기기',icon:'≈',click:function(){act('bWash')}},{label:'재우기',icon:'☾',click:function(){act('bSleep')}},{label:'정보',icon:'ⓘ',sheet:PET}],
+  [{label:'상점',icon:'◎',sheet:SIDE,before:function(){__g.tab('shop')}},{label:'도감',icon:'▦',sheet:SIDE,before:function(){__g.tab('dex')}},{label:'강화',icon:'▲',sheet:SIDE,before:function(){__g.tab('up')}},{label:'퀘스트',icon:'✓',sheet:SIDE,before:function(){__g.tab('quest')}}]]})})();
 </script>
 </body>
 </html>
