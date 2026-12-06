@@ -184,7 +184,9 @@ function load(){let r=null;try{r=JSON.parse(localStorage.getItem('burgertycoon2'
  S.shops=[b];S.cur=0;S.sale=[PLOT_HOME+1,5,17];S.npc={};
  for(let i=0;i<PLOTS.length;i++){if(i===PLOT_HOME||PLOTS[i].park)continue;S.npc[i]=pick(TYPES.slice(1)).id}
  S.npc[PLOT_HOME+1]='resort'}
-const save=()=>{S.last=Date.now();try{localStorage.setItem('burgertycoon2',JSON.stringify(S))}catch(e){}};
+function keepInv(){if(scene!=='shop'||!SH)return;const d={};for(const k in spots)if(spots[k].dirty)d[k]=spots[k].dirty;let carry={p0:0,p1:0,p2:0};staff.forEach(s=>s.carry.forEach(t=>carry[t]++));me.carry.forEach(t=>carry[t]++);
+ const sh={};for(const t in shelf)sh[t]=shelf[t]+carry[t];SH.inv={shelf:sh,stock:Object.assign({},stock),dirty:d}}
+const save=()=>{keepInv();S.last=Date.now();try{localStorage.setItem('burgertycoon2',JSON.stringify(S))}catch(e){}};
 
 /* ================= 가게 안 배치 ================= */
 let SH,TT,WW=1000;const WH=940;
@@ -258,9 +260,9 @@ function baseSpr(t){return spr('it'+t,(g)=>{
 let scene='shop',me={x:520,y:360,L:mkLook('boss'),walk:0,face:1,carry:[],pickT:0},cust=[],staff=[],piles=[],spots={},stock={},shelf={},fx=[],floats=[],T=0,padNow=null,padPay=0,camX=500,camY=470,cashT=0,prodT={},doorCD=0;
 function enterShop(i,fromDoor){S.cur=i;scene='shop';SH=S.shops[i];TT=TY(SH.type);SOL=solids();
  me.x=fromDoor?DOOR.x:520;me.y=fromDoor?WH-60:360;me.carry=[];cust=[];piles=[];fx=[];floats=[];prodT={};padPay=0;
- shelf={p0:0,p1:0,p2:0};stock={};for(const k in STATIONS)stock[k]=has(k)?2:0;spots={};for(const k in SPOTS)spots[k]={seats:[null,null],dirty:0};
+ const iv=SH.inv||{};shelf=Object.assign({p0:0,p1:0,p2:0},iv.shelf||{});stock={};for(const k in STATIONS)stock[k]=has(k)?(iv.stock&&iv.stock[k]!=null?iv.stock[k]:2):0;spots={};for(const k in SPOTS)spots[k]={seats:[null,null],dirty:(iv.dirty&&iv.dirty[k])||0};
  staff=SH.staff.map(r=>mkStaff(r));if(SH.safe>0){addPile(PILE.x,PILE.y,SH.safe);SH.safe=0}camX=me.x;camY=me.y;renderTop();save()}
-function goTown(){if(piles.length){SH.safe+=piles.reduce((a,b)=>a+b.v,0);piles=[]}if(padPay>0){S.money+=padPay;padPay=0}
+function goTown(){keepInv();if(piles.length){SH.safe+=piles.reduce((a,b)=>a+b.v,0);piles=[]}if(padPay>0){S.money+=padPay;padPay=0}
  scene='town';const p=PLOTS[SH.plot];me.x=p.dx;me.y=p.d==='b'?p.dy+46:p.dy-46;me.carry=[];camX=me.x;camY=me.y;doorCD=1;renderTop();save()}
 function mkStaff(role){const h={cook:{x:520,y:330},cash:{x:CASH.x,y:CASH.y},clean:{x:300,y:600}}[role];return{role,x:h.x+rnd(-20,20),y:h.y,L:mkLook(role),walk:0,face:1,carry:[],task:null,t:0,home:h}}
 const carryMax=()=>4+S.up.carry*2,spd=()=>230*(1+S.up.speed*.1)*(scene==='town'?1.4:1);
@@ -317,8 +319,13 @@ function updateStaff(dt){for(const s of staff){
   else walkTo(s,s.home.x,s.home.y,sp*.5,dt)}
  if(s.role==='cash')walkTo(s,CASH.x,CASH.y,staffSpd('cash'),dt);
  if(s.role==='clean'){const sp=staffSpd('clean');if(!s.task){const k=Object.keys(spots).find(k=>has(k)&&spots[k].dirty>0&&!staff.some(o=>o!==s&&o.task===k));s.task=k||null;s.t=0}
-  if(s.task){const tb=SPOTS[s.task];if(walkTo(s,tb.x,tb.y+38,sp,dt)){s.t+=dt;if(s.t>cleanTime()){spots[s.task].dirty=0;s.task=null;snd('clean')}}}
-  else walkTo(s,s.home.x,s.home.y,sp*.5,dt)}}}
+  if(s.task&&(!spots[s.task]||!spots[s.task].dirty)){s.task=null;s.go=0}
+  if(s.task){const tb=SPOTS[s.task],tx=tb.x,ty=tb.y+40;s.go=(s.go||0)+dt;
+   let at=walkTo(s,tx,ty,sp,dt)||dist(s.x,s.y,tx,ty)<34||dist(s.x,s.y,tb.x,tb.y)<70;
+   if(!at&&s.go>4){s.x=tx;s.y=ty;at=true}
+   if(at){s.walk=0;s.t+=dt;if(!RM&&Math.random()<dt*8)fx.push({t:'conf',x:tb.x+rnd(-24,24),y:tb.y-10,vx:rnd(-50,50),vy:rnd(-120,-40),c:'#bff0ff',l:.4});
+    if(s.t>cleanTime()){spots[s.task].dirty=0;floats.push({x:tb.x,y:tb.y-40,s:'반짝!',c:'#58b84a',t:0});s.task=null;s.go=0;snd('clean')}}}
+  else{s.go=0;if(!s.wp||s.wt<=0){s.wp={x:rnd(120,WW-160),y:rnd(600,880)};s.wt=rnd(2,4)}s.wt-=dt;if(walkTo(s,s.wp.x,s.wp.y,sp*.45,dt))s.wt-=dt*2}}}}
 
 /* ================= 입력 → 이동 ================= */
 const keys={};let ptr=null;
@@ -568,7 +575,7 @@ load();buildTown();
  if(tot>0){openModal('<div class="ch"><h2>어서 오세요, 사장님!</h2></div><div class="cb"><p class="note">자리를 비운 '+Math.round(away/60)+'분 동안 직원들이 가게를 지켰어요. 번 돈은 각 가게 금고에 모였어요.</p><p style="font:900 30px var(--F);text-align:center;margin:8px 0">₩'+won(tot)+'</p><button class="big" id="ok">좋아요</button></div>');$('ok').onclick=closeModal}})();
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 requestAnimationFrame(loop);
-window.__bt={get me(){return me},S,get shelf(){return shelf},get cust(){return cust},get piles(){return piles},unlock:id=>unlock(PADS().find(p=>p.id===id)),get staff(){return staff},goTown,enterShop,get scene(){return scene},chooseType,askBuy,PLOTS,salePrice};
+window.__bt={get me(){return me},S,get shelf(){return shelf},get cust(){return cust},get piles(){return piles},get spots(){return spots},unlock:id=>unlock(PADS().find(p=>p.id===id)),get staff(){return staff},goTown,enterShop,get scene(){return scene},chooseType,askBuy,PLOTS,salePrice};
 }
 </script>
 </body>
