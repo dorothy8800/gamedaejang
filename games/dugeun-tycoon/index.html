@@ -442,8 +442,11 @@ function drawCounter(){const c=COUNTER;cx.lineWidth=3;cx.strokeStyle=OUT;cx.fill
  cx.fillStyle='#4a4f5a';rr(CASH.x-22,c.y-10,44,26,6);cx.fill();cx.stroke();cx.fillStyle='#8af0c8';rr(CASH.x-16,c.y-6,32,10,3);cx.fill();
  for(const t in SHELF){if(t!=='p0'&&!has(t==='p1'?'fr':'co'))continue;const s=SHELF[t],n=shelf[t];for(let i=0;i<Math.min(n,12);i++)cx.drawImage(itemSpr(t),s.x-14+(i%2)*14,s.y-16-Math.floor(i/2)*9,24,24);
   cx.fillStyle='#fff';rr(s.x-16,s.y+10,34,16,8);cx.fill();cx.lineWidth=2;cx.stroke();cx.fillStyle=OUT;cx.font='900 11px '+FN;cx.textAlign='center';cx.fillText(n,s.x+1,s.y+22);cx.lineWidth=3}
- cx.strokeStyle='rgba(88,184,74,.7)';cx.setLineDash([8,6]);rr(COUNTER.x+20,COUNTER.y-70,COUNTER.w-40,60,12);cx.stroke();cx.setLineDash([]);
- cx.fillStyle='rgba(88,184,74,.9)';cx.font='900 12px '+FN;cx.textAlign='center';cx.fillText('이 칸에 서면 내려놓기 · 계산',COUNTER.x+COUNTER.w/2,COUNTER.y-56)}
+}
+function drawZone(){const x=COUNTER.x+20,y=COUNTER.y-70,w=COUNTER.w-40,on=nearDrop(me);
+ cx.fillStyle=on?'rgba(88,184,74,.16)':'rgba(88,184,74,.07)';rr(x,y,w,60,12);cx.fill();cx.strokeStyle='rgba(88,184,74,.75)';cx.lineWidth=3;cx.setLineDash([8,6]);rr(x,y,w,60,12);cx.stroke();cx.setLineDash([]);
+ if(on)return;const t='이 칸에 서면 내려놓기 · 계산';cx.font='900 12px '+FN;const tw=cx.measureText(t).width+20,cxm=x+w/2;
+ cx.fillStyle='#fff';cx.strokeStyle='rgba(88,184,74,.9)';cx.lineWidth=2;rr(cxm-tw/2,y-11,tw,22,11);cx.fill();cx.stroke();cx.fillStyle='#3e8f30';cx.textAlign='center';cx.fillText(t,cxm,y+4)}
 function drawSpot(k){const t=SPOTS[k],tb=spots[k],kind=TT.k;cx.lineWidth=3;cx.strokeStyle=OUT;
  if(kind==='table'){for(const s of [-1,1]){cx.fillStyle=TT.c;rr(t.x+s*44-12,t.y-4,24,22,6);cx.fill();cx.stroke()}cx.fillStyle='#fff6e6';cx.beginPath();cx.ellipse(t.x,t.y,32,22,0,0,TAU);cx.fill();cx.stroke()}
  if(kind==='rack'){cx.fillStyle='#c98a4a';rr(t.x-32,t.y-46,64,62,6);cx.fill();cx.stroke();cx.fillStyle='#e7b77a';for(let i=0;i<3;i++)cx.fillRect(t.x-28,t.y-40+i*19,56,3);for(let i=0;i<3;i++)for(let j=0;j<2;j++)cx.drawImage(emo(TT.P[(i+j)%3].ic),t.x-26+j*26,t.y-46+i*19,22,22)}
@@ -474,7 +477,7 @@ function cam(dt,W,H){const z=zoom(),hw=VW/z/2,hh=(VH-TOPH)/z/2;const tx=hw*2>=W+
 function drawShop(dt){const z=cam(dt,WW,WH);cx.save();cx.translate(VW/2-camX*z,(VH+TOPH)/2-camY*z);cx.scale(z,z);
  drawFloor();if(has('deco')){cx.fillStyle='#ff5fa2';cx.font='900 26px '+FN;cx.textAlign='center';cx.shadowColor='#ff5fa2';cx.shadowBlur=RM?0:14+Math.sin(T*5)*6;cx.fillText('OPEN '+TT.ic,110,320);cx.shadowBlur=0}
  if(has('staff')){cx.lineWidth=3;cx.strokeStyle=OUT;cx.fillStyle='#8ac0e8';rr(810,104,150,36,18);cx.fill();cx.stroke();cx.fillStyle=OUT;cx.font='900 13px '+FN;cx.textAlign='center';cx.fillText('👥 직원 휴게실',885,127)}
- for(const p of visPads())drawPad(p);
+ drawZone();for(const p of visPads())drawPad(p);
  const L=[];for(const k in STATIONS)if(has(k))L.push({y:STATIONS[k].y+18,f:()=>drawStation(k)});L.push({y:COUNTER.y+COUNTER.h,f:drawCounter});
  for(const k in SPOTS)if(has(k))L.push({y:SPOTS[k].y+10,f:()=>drawSpot(k)});
  for(const p of piles)L.push({y:p.y,f:()=>{for(let i=0;i<Math.max(1,p.n);i++)cx.drawImage(baseSpr('cash'),p.x-18+(i%3)*6,p.y-18-Math.floor(i/3)*5,32,32);cx.fillStyle=OUT;cx.font='900 12px '+FN;cx.textAlign='center';cx.fillText('₩'+won(p.v),p.x,p.y-26-Math.floor(Math.max(1,p.n)/3)*5)}});
